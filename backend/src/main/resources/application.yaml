@@ -1,32 +1,14 @@
 spring:
   application:
     name: backend
-
-  # H2 In-Memory Datenbank
   datasource:
-    url: jdbc:h2:mem:gamesdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
-
-  # H2-Konsole (erreichbar unter http://localhost:8080/h2-console)
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
-
-  # JPA / Hibernate
+    url: jdbc:postgresql://localhost:5432/gamesdb
+    username: games
+    password: ${DB_PASSWORD}
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
-      ddl-auto: create-drop   # Schema wird beim Start erstellt und beim Beenden gelöscht
-    show-sql: true
-    defer-datasource-initialization: true  # Hibernate erstellt Tabellen BEVOR data.sql läuft
-    properties:
-      hibernate:
-        format_sql: true
-
-  # data.sql beim Start ausführen
+      ddl-auto: update
+    defer-datasource-initialization: true
   sql:
     init:
-      mode: always
+      mode: never
