@@ -1,0 +1,20 @@
+services:
+  games-db:
+    image: postgres:17
+    container_name: games-db
+    environment:
+      POSTGRES_DB: gamesdb
+      POSTGRES_USER: games
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - games-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U games -d gamesdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  games-db-data:
