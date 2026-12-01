@@ -41,3 +41,5 @@ frontend/coverage/
 frontend/cypress/videos/
 frontend/cypress/screenshots/
 
+# ── Umgebungsvariablen ────────────────────────────────────────────────
+.env
