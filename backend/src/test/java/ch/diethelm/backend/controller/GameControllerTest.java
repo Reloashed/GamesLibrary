@@ -65,6 +65,20 @@ class GameControllerTest {
     }
 
     @Test
+    void getGameById_bekannteId_liefert200MitSpiel() throws Exception {
+        // Arrange
+        when(gameService.getGameById(1L))
+                .thenReturn(game(1L, "Portal", LocalDate.of(2007, 10, 10)));
+
+        // Act + Assert
+        mockMvc.perform(get("/api/games/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.title").value("Portal"))
+                .andExpect(jsonPath("$.releaseDate").value("2007-10-10"));
+    }
+
+    @Test
     void getGameById_unbekannteId_liefert404MitMessage() throws Exception {
         // Arrange
         when(gameService.getGameById(99L))
