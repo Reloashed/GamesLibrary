@@ -1,6 +1,6 @@
 # Testbericht games-service (backend)
 
-**Datum:** 08.12.2026 · **Verfasser:** _Name_ (testverantwortliche Person, Team GamesLibrary) · **Commit:** `fe2371a` · **Pipeline:** [Lauf 48014811852](https://github.com/Reloashed/GamesLibrary/actions/runs/48014811852), grün (`test` und `deploy`)
+**Datum:** 08.12.2026 · **Verfasser:** Severin und Remo (Testverantwortliche, Team GamesLibrary) · **Commit:** `fe2371a` · **Pipeline:** [Lauf 48014811852](https://github.com/Reloashed/GamesLibrary/actions/runs/48014811852), grün (`test` und `deploy`)
 
 ## Umfang
 **Getestet:** Controller-Schicht mit MockMvc (`GameControllerTest`, Service gemockt), Service-Logik und Hilfsklassen (Unit-Tests), Zusammenspiel Controller–Service–H2 (`@SpringBootTest`, REST-Assured), alles mit Profil `h2`. **Nicht getestet:** PostgreSQL (Produktivdatenbank), Steam-Proxy (`SteamController`, 6 % Abdeckung), Gateway, Frontend. Die Postman-Collection (6.1) läuft nicht in der Pipeline und ist hier nicht gezählt.
