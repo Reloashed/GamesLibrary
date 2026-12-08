@@ -20,7 +20,17 @@ Im Repository befindet sich folgendes Maven-Modul, das in der CI/CD-Pipeline aut
 
 ### 1.3 Teststufen
 1. **Unit-Tests:** Isolierte Prüfung einzelner Klassen (`TitleNormalizer`, `GameService`, `GameBadges`) mit JUnit 5 und Mockito 5 (`@ExtendWith(MockitoExtension.class)`, `@Mock`, `@InjectMocks`, `when/thenReturn`, `verify`) sowie `java.time.Clock` für zeitabhängige Logik. Es wird keine Datenbank gestartet.
-2. **Komponenten-/Controller-Tests:** Prüfung der HTTP-Schicht (`GameController`, Validierung `@Valid`, `GlobalExceptionHandler`) mit `@WebMvcTest`, `MockMvc` und `@MockitoBean` (folgt in Meilenstein 6.2).
+2. **Komponenten-/Controller-Tests (`GameControllerTest`):** Prüfung der HTTP-Schicht (`GameController`, JSON-Umwandlung, Validierung `@Valid`, `GlobalExceptionHandler`) mit `@WebMvcTest(GameController.class)`, `MockMvc` und `@MockitoBean GameService`. Es läuft weder ein Server noch eine Datenbank; der Service ist ein Mock.
+
+   | Fall | Anfrage | Mock | Erwartet |
+   |---|---|---|---|
+   | Liste | `GET /api/games` | zwei Spiele | 200, zwei Einträge, Titel des ersten Spiels |
+   | Suche | `GET /api/games/search?title=portal` | ein Spiel | 200, Titel des Treffers |
+   | Unbekannte ID | `GET /api/games/99` | wirft `NoSuchElementException` | 404, Feld `message` |
+   | Ungültiger POST | `POST /api/games` ohne Titel | – (Service darf nicht aufgerufen werden) | 400, Meldung in `details.title` |
+   | Suche ohne Parameter | `GET /api/games/search` ohne `title` | – | 400 nach HTTP-Konvention. Liefert zurzeit 500 (Defekt, Issue #4): Der Test ist mit `@Disabled` und Verweis auf das Issue markiert, bis der Defekt behoben ist, und wird im Testbericht als geplant, aber nicht durchgeführt gezählt. |
+
+   Zum Vergleich setzt `GameApiRestAssuredTest` den Fall «Liste» mit REST-Assured um (`@SpringBootTest(webEnvironment = RANDOM_PORT)`, Profil `h2`): Er prüft dieselbe Schnittstelle über einen echten HTTP-Port mit echter Datenbank.
 3. **Integrationstests (`GameApiIntegrationTest`):** Prüfung des Zusammenspiels von `GameController`, `GameService`, `GameRepository`, `GlobalExceptionHandler` und der H2-In-Memory-Datenbank mit `@SpringBootTest`, `@AutoConfigureMockMvc` und `@ActiveProfiles("h2")`. Geprüft werden `GET /api/games` (Liste nicht leer), `GET /api/games/search?title=...` (Suche mit Treffer / ohne Treffer) und `GET /api/games/{id}` (404 bei unbekannter ID).
 4. **Schnittstellentests (Black-Box):** Automatisierte API-Tests über HTTP gegen das laufende Backend mit der Postman-Collection `postman/GamesLibrary.postman_collection.json` und dem Environment `postman/lokal.postman_environment.json` (`{{baseUrl}}` = `http://localhost:8080`). Die Schnittstelle ist mit springdoc dokumentiert (Swagger UI unter `/swagger-ui.html`, OpenAPI-JSON unter `/v3/api-docs`, Endpunktliste in `postman/ENDPUNKTE.md`).
 
@@ -81,12 +91,14 @@ Dadurch ist in der Git-Historie (`git log --oneline`) jederzeit nachvollziehbar,
 
 ## 6. Testfalldurchführung und Abnahmekriterien
 
-- **Lokal ausführen:** `cd backend && ./mvnw verify` (führt Unit- und Integrationstests aus und erzeugt den JaCoCo-Bericht unter `backend/target/site/jacoco/index.html`).
+- **Lokal ausführen:** `cd backend && SPRING_PROFILES_ACTIVE=h2 ./mvnw verify` (führt Unit-, Controller- und Integrationstests aus und erzeugt den JaCoCo-Bericht unter `backend/target/site/jacoco/index.html`). Ohne Profil `h2` verbindet sich der Kontext mit PostgreSQL; dann muss die Datenbank aus `docker-compose.yml` laufen.
 - **In der Pipeline:** Automatisch bei jedem Push und Pull Request über GitHub Actions.
 - **Abnahmekriterien:**
   - Alle Unit- und Integrationstests laufen lokal und in der Pipeline zu 100 % grün und zeitunabhängig (keine Flaky Tests).
   - Mindestens 10 grüne Unit-Tests insgesamt, davon mindestens 3 mit `@Mock` und `verify(...)`.
   - Mindestens 4 grüne Integrationstests in `GameApiIntegrationTest` mit `@SpringBootTest` und H2.
+  - Mindestens 3 grüne Controller-Tests in `GameControllerTest` (Liste, Suche, unbekannte ID), Status und JSON-Inhalt geprüft.
+  - Der Testbericht `docs/testbericht.md` nennt Abdeckung, Durchlaufquote, Erfolgsquote und Fehlerdichte aus dem eigenen Lauf und der Pipeline sowie eine begründete Empfehlung.
   - Der Postman Collection Runner (bzw. `npx newman run postman/GamesLibrary.postman_collection.json -e postman/lokal.postman_environment.json`) läuft gegen das lokal gestartete Backend ohne roten Test durch (mindestens 10 Prüfungen, davon die Fehlerfälle 404 und 400).
   - JaCoCo-Coverage-Bericht liegt nach jedem Pipeline-Lauf als Artefakt vor.
   - Der `deploy`-Job läuft ausschliesslich nach erfolgreichem `test`-Job.
